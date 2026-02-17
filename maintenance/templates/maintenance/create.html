@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <h2>Report New Maintenance Issue</h2>
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Submit Request</button>
+    </form>
+    <br>
+    <a href="{% url 'maintenance_list' %}">Back to Dashboard</a>
+</body>
+</html>

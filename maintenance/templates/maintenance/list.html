@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head><title>CAMMS Dashboard</title></head>
+<body>
+    <h1>Maintenance Dashboard</h1>
+    <a href="{% url 'create_request' %}">[+] Report New Issue</a>
+
+    <fieldset>
+        <legend><b>Non-Operational Assets</b></legend>
+        <ul>
+            {% for a in non_op_assets %}
+                <li>{{ a.name }} (Room: {{ a.room.room_number }})</li>
+            {% empty %}
+                <li>All assets are working.</li>
+            {% endfor %}
+        </ul>
+    </fieldset>
+
+    <p><b>Status Summary:</b> 
+        {% for s in status_summary %}{{ s.status }}: {{ s.total }} | {% endfor %}
+    </p>
+
+    <form method="GET">
+        <select name="status">
+            <option value="">All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Resolved">Resolved</option>
+        </select>
+        <button type="submit">Filter</button>
+    </form>
+
+    <table border="1" style="width:100%; margin-top:10px;">
+        <tr>
+            <th>Asset</th>
+            <th>Status</th>
+            <th>Priority</th>
+            <th>Action</th>
+        </tr>
+        {% for req in requests %}
+        <tr>
+            <td>{{ req.asset.name }}</td>
+            <td>{{ req.status }}</td>
+            <td>{{ req.priority }}</td>
+            <td>
+                {% if req.status != "Resolved" %}
+                    <a href="{% url 'update_request' req.id %}">Edit</a>
+                {% endif %}
+                
+                {% if req.status == "Pending" %}
+                    | <a href="{% url 'delete_request' req.id %}" onclick="return confirm('Delete?')">Delete</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>
