@@ -1,39 +1,35 @@
-1. Database Models & Relationships
-We have two main apps: assets and maintenance. The relationships are designed to maintain data integrity and prevent logical errors.
+Here is a clean, text-based README that focuses on the core logic. It’s concise enough for a lab submission but professional enough for a portfolio.
 
-App 1: Assets
-Building: Stores building names and block codes. Building name and Block code are unique to prevent duplicates.
-Room: Linked to Building via a One-to-Many relationship (ForeignKey). A custom clean() method ensures a room's floor number does not exceed the building's total floors.
-Asset: Linked to Room via a One-to-Many relationship (ForeignKey). It tracks the name, type (Computer, AC, etc.), and operational status.
-AssetDetail (Extension): Linked to Asset via a One-to-One relationship (OneToOneField). This extends the asset model with vendor and warranty information without cluttering the main table.
+Asset & Maintenance Tracking System
+A Django-based application to manage campus hardware inventory and maintenance workflows.
 
-App 2: Maintenance
-MaintenanceRequest: Linked to Asset via a One-to-Many relationship. It tracks the issue description, status (Pending, In Progress, Resolved), and priority (Low, Medium, High).
+1. Data Models
+App: Assets
 
-2. Django ORM Queries Used
-The system utilizes advanced Django ORM methods to generate real-time data for the dashboard without using raw SQL.
+Building & Room: Tracks physical locations. A custom clean() method prevents assigning rooms to floors that don't exist in a building.
 
-Identifying Problematic Assets:
-Asset.objects.filter(operational_status=False)
-Used to list all assets currently marked as broken on the dashboard.
+Asset: Tracks equipment type and status.
 
-Maintenance History Count:
-Asset.objects.annotate(num_requests=Count('maintenancerequest'))
-Used to calculate the total number of issues reported for every specific asset.
+AssetDetail: A 1:1 extension for warranty and vendor info, keeping the main table lightweight.
 
-High Priority Tasks:
-MaintenanceRequest.objects.filter(priority='High').exclude(status='Resolved')
-Used to find urgent issues that still need attention by excluding completed ones.
+App: Maintenance
 
-Status Summary (Group By):
-MaintenanceRequest.objects.values('status').annotate(total=Count('id'))
-Used to create the status counts (e.g., Pending: 5, Resolved: 2) seen at the top of the dashboard.
+MaintenanceRequest: Handles the lifecycle of an issue (Pending → In Progress → Resolved) linked directly to a specific asset.
 
-3. Business Logic & CRUD Operations
-Specific rules were implemented to ensure the system follows campus policy:
+2. Key Database Queries
+The dashboard uses the Django ORM to pull live data:
 
-Read: Users can view all requests and filter them by Status, Priority, or Asset Type using GET queries in the URL.
+Faulty Equipment: Filters for all assets where operational_status is False.
 
-Update: Requests marked as 'Resolved' are locked and cannot be edited further to prevent tampering with history.
+Maintenance Load: Annotates each asset with the total count of its related maintenance requests.
 
-Delete: A request can only be deleted if it is in 'Pending' status. This ensures that work already "In Progress" cannot be accidentally erased.
+Urgent Queue: Pulls "High" priority tasks while excluding those already "Resolved."
+
+Global Summary: Groups requests by status to show total counts for the dashboard header.
+
+3. Business Logic & Rules
+Read: Users can filter the entire database by status, priority, or asset type using URL parameters.
+
+Update Integrity: Once a request is marked Resolved, it is locked for editing to preserve historical audit data.
+
+Safe Deletion: To protect active work, requests can only be deleted if they are still in the Pending stage.
