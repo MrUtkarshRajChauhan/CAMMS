@@ -1,5 +1,3 @@
-Here is a clean, text-based README that focuses on the core logic. It’s concise enough for a lab submission but professional enough for a portfolio.
-
 Asset & Maintenance Tracking System
 A Django-based application to manage campus hardware inventory and maintenance workflows.
 
